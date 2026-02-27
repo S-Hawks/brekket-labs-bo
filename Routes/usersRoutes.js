@@ -3,16 +3,22 @@ const {
   getUsers,
   postUsers,
   updateUsers,
-  loginUser,
+  deleteUser,
+  updateUserStatus,
 } = require("../controllers/userController");
+const {
+  verifyToken,
+  isAdmin,
+  isSuperAdmin,
+} = require("../middleware/authMiddleware");
 
-//route object
 const router = express.Router();
 
-//Routes
+// Protected routes
+router.get("/users", verifyToken, isAdmin, getUsers);
 router.post("/users", postUsers);
-router.get("/users", getUsers);
-router.get("/users/:id", updateUsers);
-router.post("/login", loginUser);
+router.put("/users/:id", verifyToken, isAdmin, updateUsers);
+router.patch("/users/:id/status", verifyToken, isSuperAdmin, updateUserStatus);
+router.delete("/users/:id", verifyToken, isSuperAdmin, deleteUser);
 
 module.exports = router;

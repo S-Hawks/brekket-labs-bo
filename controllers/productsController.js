@@ -102,6 +102,80 @@ const getProducts = async (req, res) => {
   }
 };
 
+// UPDATE Product
+const updateProduct = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const {
+      name,
+      category,
+      image,
+      description,
+      features,
+      technologies,
+      howToUse,
+    } = req.body;
+
+    if (!id) {
+      return res.status(400).json({ error: "Missing product ID" });
+    }
+
+    const [existing] = await pool.query("SELECT * FROM products WHERE id = ?", [
+      id,
+    ]);
+    if (existing.length === 0) {
+      return res.status(404).json({ error: "Product not found" });
+    }
+
+    const fields = [];
+    const values = [];
+
+    if (name) {
+      fields.push("name = ?");
+      values.push(name);
+    }
+    if (category) {
+      fields.push("category = ?");
+      values.push(category);
+    }
+    if (image !== undefined) {
+      fields.push("image = ?");
+      values.push(image);
+    }
+    if (description) {
+      fields.push("description = ?");
+      values.push(description);
+    }
+    if (features) {
+      fields.push("features = ?");
+      values.push(JSON.stringify(features));
+    }
+    if (technologies) {
+      fields.push("technologies = ?");
+      values.push(JSON.stringify(technologies));
+    }
+    if (howToUse) {
+      fields.push("howToUse = ?");
+      values.push(JSON.stringify(howToUse));
+    }
+
+    if (fields.length === 0) {
+      return res.status(400).json({ error: "No fields to update" });
+    }
+
+    values.push(id);
+    const sql = `UPDATE products SET ${fields.join(", ")} WHERE id = ?`;
+    await pool.query(sql, values);
+
+    res
+      .status(200)
+      .json({ success: true, message: "Product updated successfully" });
+  } catch (err) {
+    //console.error("Update product error:", err);
+    res.status(500).json({ error: "Database error" });
+  }
+};
+
 // DELETE Product
 const deleteProduct = async (req, res) => {
   try {
@@ -122,4 +196,4 @@ const deleteProduct = async (req, res) => {
   }
 };
 
-module.exports = { postProduct, getProducts, deleteProduct };
+module.exports = { postProduct, getProducts, updateProduct, deleteProduct };
